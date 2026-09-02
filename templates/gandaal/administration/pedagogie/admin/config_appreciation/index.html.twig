@@ -1,0 +1,98 @@
+{% extends 'base_gandaal.html.twig' %}
+
+{% block title %}Configuration des appréciations{% endblock %}
+
+{% block ul_menu %}
+    {% include "gandaal/_common/_nav_pedagogie_admin.html.twig" %}
+{% endblock %}
+
+{% block produits %}
+
+<div class="row m-auto" style="min-height:100vh; background-image:url('{{ asset(chemin_images_config) }}fond.jpg');">
+
+    {% include "gandaal/_common/_nav_pedagogie_menu.html.twig" %}
+
+    <div class="col-sm-12 col-md-10 p-4">
+
+        {{ include("gandaal/_common/_messages_flash.html.twig") }}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold">Paramétrage des appréciations</h4>
+            <a href="{{ path('app_gandaal_pedagogie_admin_config_appreciation_new', {'etablissement': etablissement.id}) }}"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nouvelle appréciation
+            </a>
+        </div>
+
+        {% for cursus, appreciations in grouped_appreciations %}
+
+            <div class="card shadow-sm mb-4 border-0">
+
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-mortarboard"></i>
+                    {{ cursus }}
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mention</th>
+                                    <th>Commentaire</th>
+                                    <th class="text-center">Min</th>
+                                    <th class="text-center">Max</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                            {% for config in appreciations %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-success text-white">
+                                            {{ config.mention }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ config.commentaire }}</td>
+
+                                    <td class="text-center">
+                                        {{ config.min|number_format(2) }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ config.max|number_format(2) }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a href="{{ path('app_gandaal_pedagogie_admin_config_appreciation_show', {
+                                            id: config.id,
+                                            etablissement: etablissement.id
+                                        }) }}"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        {% else %}
+            <div class="alert alert-info text-center">
+                Aucune configuration trouvée.
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

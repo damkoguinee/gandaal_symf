@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}PDF Document{% endblock %}</title>
+    <style>
+        @page {
+            margin: 10px 20px;
+        }
+
+        body {
+            margin: 0;
+            padding: 5px;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+        }
+
+        /* === EN-TÊTE === */
+        .entete table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 5px;
+        }
+        .entete td {
+            vertical-align: middle;
+            border: none;
+        }
+        .entete img {
+            display: block;
+        }
+        .entete .ministere {
+            text-align: left;
+            width: 30%;
+        }
+        .entete .central {
+            text-align: center;
+            width: 40%;
+        }
+        .entete .etablissement {
+            text-align: right;
+            width: 30%;
+        }
+        .header-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            padding-top: 8px;
+            color: #007bff;
+        }
+        .sub-title {
+            text-align: center;
+            font-style: italic;
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* === TABLE GÉNÉRALE === */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-align: center;
+        }
+        td.text-center { text-align: center; }
+        td.text-end { text-align: right; }
+
+        /* === TABLE REÇU === */
+        table.recu {
+            border: 2px solid #333;
+            margin-top: 6px;
+        }
+
+        /* === NOTE === */
+        .note {
+            font-size: 10px;
+            text-align: center;
+            color: red;
+            font-weight: bold;
+            padding: 4px 0;
+        }
+
+        /* === SIGNATURE === */
+        .signature {
+            margin-top: 15px;
+            text-align: center;
+            font-style: italic;
+            font-size: 12px;
+        }
+        .signature div {
+            margin-bottom: 80px;
+        }
+
+        /* === FOOTER === */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    {% set copie = (groupedPaiements|length == 1) ? 2 : 1 %}
+
+    {% for i in 1..copie %}
+        <!-- EN-TÊTE -->
+        <div class="entete">
+            <table>
+                <tr>
+                    <td class="ministere">
+                        <img width="180" height="60" src="data:image/jpeg;base64,{{ ministerePath }}" alt="Ministere">
+                    </td>
+                    <td class="central">
+                        <div><b>REPUBLIQUE DE {{ etablissement.entreprise.pays|upper }}</b></div>
+                        <div><img width="30" height="30" src="data:image/jpeg;base64,{{ symbolePath }}" alt="Symbole"></div>
+                        <div><i>Travail - Justice - Solidarité</i></div>
+                    </td>
+                    <td class="etablissement">
+                        <img width="60" height="60" src="data:image/jpeg;base64,{{ logoPath }}" alt="Logo"><br>
+                        {{ etablissement.email }}<br>
+                        {{ etablissement.telephone }}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="header-title">{{ etablissement.nom }}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="sub-title">{{ etablissement.devise }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- TABLE REÇU -->
+        <table class="recu">
+            <tbody>
+                <tr>
+                    <td colspan="7">
+                        <table>
+                            <tr>
+                                {% for caisse in caisses %}
+                                    <td>{{ caisse.nom|ucwords }}</td>
+                                    <td>{{ caisse.numero }}</td>
+                                {% endfor %}
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="7" class="note">
+                        NB: Aucun remboursement ou transfert n'est possible après paiement.
+                        Le paiement de toute scolarité entamée est entièrement dû.
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="7">
+                        <div style="font-size: 14px; font-weight: bold; text-align: center; padding-bottom: 6px;">
+                            Réçu de Paiement des frais de scolarité / Année-Scolaire: {{ paiementEleve.promo - 1 }}-{{ paiementEleve.promo }}
+                        </div>
+                        <div style="font-size: 11px; text-align: center;">
+                            Date: {{ paiementEleve.dateOperation|date("d/m/Y") }} /
+                            N° Réçu: {{ paiementEleve.reference }} /
+                            TP: {{ paiementEleve.modePaie.nom|ucfirst }} /
+                            Banque: {{ paiementEleve.banquePaie|ucfirst }} /
+                            Bordereau/Chèque: {{ paiementEleve.numeroPaie|ucfirst }} /
+                            Traité par: {{ paiementEleve.saisiePar.matricule|ucfirst }}
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- LIGNE DES DONNÉES -->
+                <tr>
+                    <th>Matricule</th>
+                    <th>Prénom & Nom</th>
+                    <th>Classe</th>
+                    <th>Désignation</th>
+                    <th>Montant Payé</th>
+                    <th>Total Payé</th>
+                    <th>Reste Annuel</th>
+                </tr>
+                {% set cumulPaie = 0 %}
+                {% set cumulTotalPayement = 0 %}
+                {% for group in groupedPaiements %}
+                    {% set rowCount = group.paiements|length %}
+                    {% set firstRow = true %}
+                    {% for paie in group.paiements %}
+                        {% set cumulPaie = cumulPaie + paie.montant %}
+                        <tr>
+                            {% if firstRow %}
+                                <td rowspan="{{ rowCount }}" class="text-center">{{ paie.inscription.eleve.matricule }}</td>
+                                <td rowspan="{{ rowCount }}">{{ paie.inscription.eleve.nomComplet }}</td>
+                                <td rowspan="{{ rowCount }}" class="text-center">{{ paie.inscription.classe.nom|upper }}</td>
+                            {% endif %}
+                            <td>{{ paie.typePaie|ucfirst }}</td>
+                            <td class="text-end">{{ paie.montant|number_format(0, ',', ' ') }}</td>
+                            {% if firstRow %}
+                                {% set cumulTotalPayement = cumulTotalPayement + group.cumulPaiement %}
+                                <td rowspan="{{ rowCount }}" class="text-end">{{ group.cumulPaiement|number_format(0, ',', ' ') }}</td>
+                                <td rowspan="{{ rowCount }}" class="text-end" style="color:red;">{{ group.resteAnnuel|number_format(0, ',', ' ') }}</td>
+                            {% endif %}
+                        </tr>
+                        {% set firstRow = false %}
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4">Cumul</th>
+                    <th class="text-end">{{ cumulPaie|number_format(0,',',' ') }}</th>
+                    <th class="text-end">{{ cumulTotalPayement|number_format(0, ',', ' ') }}</th>
+                    <th class="text-end" style="color:red;">{{ cumulResteAnnuel|number_format(0, ',', ' ') }}</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- SIGNATURE -->
+        {% if i == 1 and app.user.fonction is defined %}
+            <div class="signature">
+                <div>{{ app.user.fonction.nom|ucwords }}</div>
+                <div>{{ app.user.nomComplet }}</div>
+                {% if copie == 2 %}
+                    <hr style="margin:20px 0; border:none; border-top:1px dashed #333;">
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {# 
+    <div class="footer">
+        Document imprimé par {{ app.user.prenom|capitalize }} {{ app.user.nom|upper }} le {{ "now"|date("d/m/Y à H:i") }}
+    </div>
+    #}
+</body>
+</html>

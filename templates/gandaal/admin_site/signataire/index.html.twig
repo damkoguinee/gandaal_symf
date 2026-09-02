@@ -1,0 +1,86 @@
+{% extends 'base_gandaal.html.twig' %}
+{% block title %}Liste des signataires{% endblock %}
+
+{% block ul_menu %}
+    {% include "gandaal/_common/_nav_admin_site.html.twig" %}
+{% endblock %}
+
+{% block produits %}
+<div class="row m-auto" style="min-height: 100vh; background-image: url('{{asset(chemin_images_config)}}fond.jpg');">
+
+    <div class="col-sm-12 col-md-12">
+        {{ include("gandaal/_common/_messages_flash.html.twig") }}
+
+        <table class="table table-bordered table-striped table-hover align-middle">
+
+            <thead class="sticky-top bg-light text-center">
+                <tr>
+                    <th colspan="6" class="text-center bg-info text-white">
+                        <a class="btn btn-light text-center"
+                           href="{{ path('app_gandaal_admin_site_signataire_new', { etablissement : etablissement.id }) }}">
+                            Ajouter
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for type, signataires in groupes %}
+
+                {# 🌟 TITRE DU DOCUMENT (Bulletin / Fiche de note) #}
+                <tr class="bg-secondary text-white">
+                    <th colspan="6" class="text-center">
+                        {{ type == 'fiche_note' ? 'Fiche de note' : 'Bulletin' }}
+                    </th>
+                </tr>
+
+                {# 🌟 ENTÊTE DES COLONNES #}
+                <tr class="bg-light text-center">
+                    <th>N°</th>
+                    <th>Cursus</th>
+                    <th>Personnel</th>
+                    <th>Rôle</th>
+                    <th>Ordre</th>
+                    <th>Actions</th>
+                </tr>
+
+                {% for key, signataire in signataires %}
+                    <tr>
+                        <td class="text-center">{{ key + 1 }}</td>
+
+                        <td>{{ signataire.cursus.nom|ucwords }}</td>
+
+                        <td>
+                            {{ signataire.personnel.personnel.nom|upper }}
+                            {{ signataire.personnel.personnel.prenom|capitalize }}
+                        </td>
+
+                        <td>{{ signataire.role|capitalize }}</td>
+                        <td>{{ signataire.ordre }}</td>
+
+                        <td class="text-center">
+
+                            <a class="btn btn-warning"
+                               href="{{ path('app_gandaal_admin_site_signataire_edit', {
+                                    id: signataire.id,
+                                    etablissement: etablissement.id
+                                }) }}">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+
+            {% else %}
+                <tr>
+                    <td colspan="6">Aucun signataire enregistré</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+{% endblock %}

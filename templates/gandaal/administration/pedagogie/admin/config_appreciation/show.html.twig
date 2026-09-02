@@ -1,0 +1,100 @@
+{% extends 'base_gandaal.html.twig' %}
+
+{% block title %}Détail appréciation{% endblock %}
+
+{% block ul_menu %}
+    {% include "gandaal/_common/_nav_pedagogie_admin.html.twig" %}
+{% endblock %}
+
+{% block produits %}
+
+<div class="row m-auto" style="min-height: 100vh;">
+
+    {% include "gandaal/_common/_nav_pedagogie_menu.html.twig" %}
+
+    <div class="col-sm-12 col-md-10 py-4">
+
+        {{ include("gandaal/_common/_messages_flash.html.twig") }}
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">
+                <i class="fa fa-comment-dots text-primary"></i>
+                Détails de l’appréciation
+            </h4>
+
+            <a href="{{ path(
+                'app_gandaal_pedagogie_admin_config_appreciation_index',
+                {'etablissement': etablissement.id}
+            ) }}" 
+            class="btn btn-outline-secondary btn-sm">
+                <i class="fa fa-arrow-left"></i> Retour
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <table class="table table-bordered mb-0">
+
+                    <tbody>
+                        <tr>
+                            <th style="width:35%">Cursus</th>
+                            <td>{{ config_appreciation.cursus.nom }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Mention</th>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ config_appreciation.mention }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Commentaire</th>
+                            <td>{{ config_appreciation.commentaire }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Note minimale</th>
+                            <td>{{ config_appreciation.min }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Note maximale</th>
+                            <td>{{ config_appreciation.max }}</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="card-footer d-flex justify-content-between">
+
+                <a href="{{ path(
+                    'app_gandaal_pedagogie_admin_config_appreciation_edit',
+                    {
+                        'id': config_appreciation.id,
+                        'etablissement': etablissement.id
+                    }
+                ) }}"
+                class="btn btn-warning">
+                    <i class="fa fa-edit"></i> Modifier
+                </a>
+
+                {{ include(
+                    'gandaal/administration/pedagogie/admin/config_appreciation/_delete_form.html.twig'
+                ) }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

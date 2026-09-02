@@ -1,0 +1,19 @@
+{% extends 'base_gandaal.html.twig' %}
+{% block title %}edit sms{% endblock %}
+{% block ul_menu %}
+    {% include "gandaal/_common/_nav_comptabilite.html.twig" %}
+{% endblock %}
+
+{% block produits %}
+    <div class="row m-auto" style="min-height: 100vh; background-image: url('{{asset(chemin_images_config)}}fond.jpg');">
+        {% include "gandaal/_common/_nav_comptabilite_admin.html.twig" %}
+
+        <div class="col-sm-12 col-md-10" style="overflow:auto;" >
+
+            {{ include('contact/configuration_sms/_form.html.twig', {'button_label': 'Modifier'}) }}
+
+            <a class='btn btn-light' href="{{ path('app_contact_configuration_sms_index') }}">Retour</a>
+            {# {{ include('contact/configuration_sms/_delete_form.html.twig') }} #}
+        </div>
+    </div>
+{% endblock %}

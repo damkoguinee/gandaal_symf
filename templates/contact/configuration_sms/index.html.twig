@@ -1,0 +1,137 @@
+{% extends 'base_gandaal.html.twig' %}
+
+{% block title %}Configuration SMS{% endblock %}
+
+{% block ul_menu %}
+    {% include "gandaal/_common/_nav_comptabilite.html.twig" %}
+{% endblock %}
+
+{% block produits %}
+<div class="row m-auto" style="min-height: 100vh; background: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), url('{{ asset(chemin_images_config) }}fond.jpg'); background-size: cover; background-position: center;">
+    {% include "gandaal/_common/_nav_comptabilite_admin.html.twig" %}
+
+    <div class="col-sm-12 col-md-10 py-4 px-5" style="overflow:auto;">
+
+        {{ include("gandaal/_common/_messages_flash.html.twig") }}
+
+        <!-- Configuration SMS -->
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Liste des configurations SMS</h4>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover table-striped text-center mb-0 align-middle">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th>#</th>
+                            <th>Nom</th>
+                            <th>État</th>
+                            <th>Fréquence</th>
+                            <th>Message</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for configuration_sm in configuration_sms %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ configuration_sm.nom }}</td>
+                            <td>
+                                <span class="badge {{ configuration_sm.etat == 'actif' ? 'bg-success' : 'bg-secondary' }}">
+                                    {{ configuration_sm.etat|capitalize }}
+                                </span>
+                            </td>
+                            <td>{{ configuration_sm.frequence }}</td>
+                            <td class="text-start">{{ configuration_sm.message }}</td>
+                            <td>
+                                <a class="btn btn-sm btn-warning" href="{{ path('app_contact_configuration_sms_edit', {'id': configuration_sm.id}) }}">
+                                    <i class="fa fa-edit"></i> Modifier
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Aucune configuration trouvée</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Forfaits achetés -->
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Forfaits achetés</h4>
+                <a class="btn btn-light btn-sm" href="#tarif">Acheter un forfait</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover table-striped text-center mb-0 align-middle">
+                    <thead class="table-primary sticky-top">
+                        <tr>
+                            <th>Forfait</th>
+                            <th>SMS envoyés</th>
+                            <th>Prix Achat (GNF)</th>
+                            <th>Expire le</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for achat in achat_forfaits %}
+                        <tr>
+                            <td>{{ achat.forfait.nom|capitalize ~ ' (' ~ achat.forfait.remarque|capitalize ~ ')' }}</td>
+                            <td>{{ achat.smsEnvoyes|length }}/{{ achat.forfait.sms|number_format(0, ',', ' ') }}</td>
+                            <td>{{ achat.prix|number_format(0, ',', ' ') }}</td>
+                            <td>{{ achat.forfait.validite ? (achat.dateSouscription|date_modify('+' ~ achat.forfait.validite ~ ' days')|date('d/m/Y')) : achat.dateSouscription|date('d/m/Y') }}</td>
+                            <td>
+                                <a class="btn btn-sm btn-success" href="{{ path('app_contact_configuration_sms_show_achat_forfait', {id : achat.id}) }}">
+                                    <i class="fa fa-eye"></i> Voir
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tarifs SMS -->
+        <h3 class="text-center text-primary mb-4">Tarifs SMS</h3>
+        <div class="table-responsive">
+            <table class="table table-hover table-striped table-bordered table-sm text-center align-middle" id="tarif">
+                <thead class="table-info">
+                    <tr>
+                        <th>Forfait proposé</th>
+                        <th>SMS inclus</th>
+                        <th>Prix (GNF)</th>
+                        <th>Durée</th>
+                        <th>Acheter</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for forfait in forfaits %}
+                        {% set prixClient = (forfait.prixFournisseur * (1 + forfait.marge / 100)) %}
+                        <tr>
+                            <td>{{ forfait.nom|capitalize ~ ' (' ~ forfait.remarque|capitalize ~ ')' }}</td>
+                            <td>{{ forfait.sms|number_format(0, ',', ' ') }}</td>
+                            <td>{{ prixClient|number_format(0, ',', ' ') }}</td>
+                            <td>{{ forfait.validite ? (forfait.validite ~ " jours") : 'illimité' }}</td>
+                            <td>
+                                <a class="btn btn-warning btn-sm mx-1" href="{{ path('app_paiement_orange_money', {'origine': 'sms', 'plan': forfait.id}) }}">
+                                    <img src="{{ asset('images/config/orangeMoney.jpg') }}" alt="Orange Money" style="width: 40px;">
+                                </a>
+                                {% if prixClient > 100000 %}
+                                    <a class="btn btn-primary btn-sm mx-1" href="{{ path('app_paiement_stripe', {'origine': 'sms', 'plan': forfait.id}) }}">
+                                        <img src="{{ asset('images/config/carteBancaire.jpg') }}" alt="Carte Bancaire" style="width: 50px;">
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

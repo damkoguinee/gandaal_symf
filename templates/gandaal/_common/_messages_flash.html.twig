@@ -1,0 +1,7 @@
+
+{% for type, messages in app.flashes %}
+    {% for text in messages %}
+        <div class="alert alert-{{type}}">{{text|raw}}</div>
+    {% endfor %}
+                
+{% endfor %}

@@ -1,0 +1,80 @@
+{{ form_start(form) }}
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            {# Cursus #}
+            <div class="col-md-6">
+                {{ form_label(form.cursus, 'Cursus') }}
+                {{ form_widget(form.cursus, {'attr': {'class':'form-select'}}) }}
+                {{ form_errors(form.cursus) }}
+            </div>
+
+            {# Mention #}
+            <div class="col-md-6">
+                {{ form_label(form.mention, 'Mention') }}
+                {{ form_widget(form.mention, {
+                    'attr': {
+                        'class':'form-control',
+                        'placeholder':'Ex : Passable, Bien, Très bien'
+                    }
+                }) }}
+                {{ form_errors(form.mention) }}
+            </div>
+
+            {# Commentaire #}
+            <div class="col-md-12">
+                {{ form_label(form.commentaire, 'Commentaire') }}
+                {{ form_widget(form.commentaire, {
+                    'attr': {
+                        'class':'form-control',
+                        'rows':3,
+                        'placeholder':'Appréciation affichée sur le bulletin'
+                    }
+                }) }}
+                {{ form_errors(form.commentaire) }}
+            </div>
+
+            {# Note minimale #}
+            <div class="col-md-6">
+                {{ form_label(form.min, 'Note minimale') }}
+                {{ form_widget(form.min, {
+                    'attr': {
+                        'class':'form-control',
+                        'step':'0.01',
+                        'placeholder':'0'
+                    }
+                }) }}
+                {{ form_errors(form.min) }}
+            </div>
+
+            {# Note maximale #}
+            <div class="col-md-6">
+                {{ form_label(form.max, 'Note maximale') }}
+                {{ form_widget(form.max, {
+                    'attr': {
+                        'class':'form-control',
+                        'step':'0.01',
+                        'placeholder':'20'
+                    }
+                }) }}
+                {{ form_errors(form.max) }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card-footer text-end">
+        <button class="btn btn-success px-4">
+            <i class="fa fa-save"></i>
+            {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+
+</div>
+
+{{ form_end(form) }}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Fiche de notes</title>
+
+    <style>
+        @page { margin: 5px 15px; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #333;
+            font-size: 11px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 3px;
+        }
+
+        th {
+            background: #f2f2f2;
+            text-align: center;
+            font-size: 10px;
+            vertical-align: middle;
+        }
+
+        td {
+            height: 26px;
+        }
+
+        /* LARGEURS OPTIMISÉES */
+        .col-num { width: 25px; text-align:center; }
+        .col-matricule { width: 55px; text-align:center; font-size:10px; }
+        .col-nom { width: 130px; font-size:11px; }
+        .col-moyenne { width: 40px; text-align:center; font-size:10px; }
+
+        /* MATIÈRES : POLICE RÉDUITE */
+        .col-devoir {
+            width: 38px;
+            text-align: center;
+            font-size: 8px;
+            padding: 1px;
+            line-height: 1.05;
+            word-break: break-word;
+        }
+
+        /* SIGNATURES */
+        .signature-table td {
+            border: none;
+            text-align: center;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= ENTÊTE ================= -->
+<table style="border:0;">
+    <tr>
+        <td style="border:0;">
+            <img width="220" height="55"
+                 src="data:image/jpeg;base64,{{ ministerePath }}">
+        </td>
+
+        <td style="border:0; text-align:center;">
+            <div>REPUBLIQUE DE {{ etablissement.entreprise.pays|upper }}</div>
+            <img width="30" height="30"
+                 src="data:image/jpeg;base64,{{ symbolePath }}">
+            <div>Travail - Justice - Solidarité</div>
+        </td>
+
+        <td style="border:0; text-align:right;">
+            <img width="55" height="55"
+                 src="data:image/jpeg;base64,{{ logoPath }}">
+            <div style="font-size:10px;">{{ etablissement.email }}</div>
+            <div style="font-size:10px;">{{ etablissement.telephone }}</div>
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="3"
+            style="border:0; text-align:center; font-weight:bold; font-size:18px;">
+            {{ etablissement.nom|upper }}
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="3"
+            style="border:0; text-align:center; font-size:14px;">
+            {{ etablissement.devise|capitalize }}
+        </td>
+    </tr>
+</table>
+
+<!-- ================= TABLEAU NOTES ================= -->
+<table style="margin-top:10px;">
+    <thead>
+        <tr>
+            <th colspan="{{ 5 + matieres|length }}"
+                style="background:#066;color:white;font-size:14px;">
+                FICHE DE RELEVÉ DES NOTES – {{ classe.nom|upper }}
+                ({{ classe.promo - 1 }} - {{ classe.promo }})
+            </th>
+        </tr>
+
+        <tr>
+            <th colspan="{{ 5 + matieres|length }}"
+                style="background:#066;color:white;">
+                <span class="mx-2">Période: 
+                    {% if periode_select is not empty %}
+                        {% if module is empty %}
+                            {{ mois_francais|capitalize }}
+
+                        {% else %}                                    
+                            {{ module.nom|capitalize }}
+                        {% endif %}
+                    {% else %}
+                        {% if classe ? (classe.formation.cursus.fonctionnement == 'trimestre') : '' %}
+
+                            {{ trimestre == 1 ? (trimestre ~ "er Trimestre" ) : (trimestre == 'annuel' ? ('Annuel' ): (trimestre ~"ème Trimestre"))}}
+                        {% else %}
+                            {{ trimestre == 1 ? (trimestre ~ "er Semestre" ) : (trimestre == 'annuel' ? ('Annuel' ): (trimestre ~"ème Semestre"))}}
+                        {% endif %}
+                    
+                    {% endif %}
+                </span>
+            </th>
+        </tr>
+
+        <tr>
+            <!-- Colonnes fixes (fusionnées sur 2 lignes) -->
+            <th class="col-num" rowspan="2">N°</th>
+            <th class="col-matricule" rowspan="2">Matricule</th>
+            <th class="col-nom" rowspan="2">Prénom & Nom</th>
+
+            <!-- Matières : ligne 1 (NOMS) -->
+            {% for matiere in matieres %}
+                <th class="col-devoir">
+                    {{ matiere.nom|slice(0,10) }}
+                </th>
+            {% endfor %}
+
+            <th class="col-moyenne" rowspan="2">Moy.</th>
+            <th class="col-moyenne" rowspan="2">Rang</th>
+        </tr>
+
+        <tr>
+            <!-- Matières : ligne 2 (COEFFICIENTS) -->
+            {% for matiere in matieres %}
+                <th class="col-devoir">
+                    Coef {{ matiere.coef }}
+                </th>
+            {% endfor %}
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for key, inscription in inscriptions %}
+            <tr>
+                <td class="col-num">{{ key + 1 }}</td>
+                <td class="col-matricule">{{ inscription.eleve.matricule|upper }}</td>
+                <td class="col-nom">
+                    {{ inscription.eleve.prenom|ucwords }}
+                    {{ inscription.eleve.nom|upper }}
+                </td>
+
+                {% for matiere in matieres %}
+                    <td class="col-devoir"></td>
+                {% endfor %}
+                <td class="col-moyenne"></td>
+                <td class="col-moyenne"></td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="{{ 5 + matieres|length }}" style="text-align:center;">
+                    Aucun élève enregistré
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- ================= SIGNATURES ================= -->
+<table class="signature-table" style="margin-top:40px;">
+    <tr>
+
+        {% if classe.formation.cursus.nom in ['collège','lycée','université'] %}
+            <td style="width:50%;">
+                <div style="margin-bottom:70px;">Le Professeur</div>
+            </td>
+        {% else %}
+            <td style="width:50%;">
+                <div style="margin-bottom:70px;">
+                    {{ classe.responsable.sexe == 'm' ? 'Le Maître' : 'La Maîtresse' }}
+                </div>
+                <div style="font-weight:bold;">
+                    {{ classe.responsable.nom|upper }}
+                    {{ classe.responsable.prenom|ucwords }}
+                </div>
+            </td>
+        {% endif %}
+
+        {% for signataire in signataires %}
+            <td style="width:50%;">
+                <div style="margin-bottom:70px;">{{ signataire.role }}</div>
+                <div style="font-weight:bold;">
+                    {{ signataire.personnel.personnel.nom|upper }}
+                    {{ signataire.personnel.personnel.prenom|ucwords }}
+                </div>
+            </td>
+        {% endfor %}
+    </tr>
+</table>
+
+</body>
+</html>

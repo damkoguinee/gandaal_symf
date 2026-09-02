@@ -1,0 +1,196 @@
+{% extends 'base_gandaal.html.twig' %}
+
+{% block title %}Envoi message{% endblock %}
+
+{% block ul_menu %}
+    {% include "gandaal/_common/_nav_secretariat.html.twig" %}
+{% endblock %}
+
+{% block produits %}
+<div class="row m-auto" style="min-height: 100vh; background-image: url('{{ asset(chemin_images_config) }}fond.jpg'); background-size: cover;">
+
+    {% include "gandaal/_common/_nav_secretariat_menu.html.twig" %}
+
+    <div class="col-sm-12 col-md-10 py-4">
+        {{ include("gandaal/_common/_messages_flash.html.twig") }}
+
+        <div class="card shadow-lg rounded-3 border-0">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <i class="fas fa-paper-plane me-2"></i>
+                <h5 class="mb-0">Envoyer un SMS</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir envoyer ce message à tous les destinataires ?');">
+                    
+                    <!-- Sélecteur destinataire -->
+                    <div class="mb-3">
+                        <label for="destinataire" class="form-label">
+                            <i class="fas fa-user me-1 text-danger"></i> Destinataire
+                        </label>
+                        <select id="destinataire" name="destinataire" class="form-select shadow-sm" required>
+                            <option value="">-- Sélectionner --</option>
+
+                            <optgroup label="Envois généraux">
+                                <option value="ecole">À toute l'école</option>
+                                <option value="eleves">Tous les élèves</option>
+                                <option value="personnels">Tous les personnels</option>
+                                <option value="enseignants">Tous les enseignants</option>
+                                <option value="pers_ens">Personnels + enseignants</option>
+                            </optgroup>
+
+                            <optgroup label="Par type d’enseignant">
+                                <option value="ens_maternelle">Enseignants de la maternelle</option>
+                                <option value="ens_primaire">Enseignants du primaire</option>
+                                <option value="ens_college">Enseignants du collège</option>
+                                <option value="ens_lycee">Enseignants du lycée</option>
+                                <option value="ens_secondaire">Enseignants du secondaire</option>
+                            </optgroup>
+
+                            <optgroup label="Par cursus">
+                                {% for cursus in cursuses %}                                
+                                    <option value="cursus_{{ cursus.id }}">Élèves {{ cursus.nom|capitalize }}</option>
+                                {% endfor %}
+                            </optgroup>
+
+                            {# <optgroup label="Par niveau scolaire">
+                                <option value="eleves_elem">Élèves de l’élémentaire</option>
+                                <option value="eleves_sec">Élèves du secondaire</option>
+                            </optgroup> #}
+
+                            <optgroup label="Par formation">
+                                {% for formation in formations %}                                
+                                    <option value="form_{{ formation.id }}">{{ formation.nom|capitalize }}</option>
+                                {% endfor %}
+                            </optgroup>
+
+                            <optgroup label="Par classe">
+                                {% for classe in classes %}                                
+                                    <option value="classe_{{ classe.id }}">{{ classe.nom|capitalize }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                        <div class="invalid-feedback">Veuillez sélectionner un destinataire.</div>
+                    </div>
+
+
+                    <!-- Zone de texte -->
+                    <div class="mb-3">
+                        <label for="message" class="form-label">
+                            <i class="fas fa-comment-dots me-1 text-danger"></i> Message
+                        </label>
+                        <textarea id="message" name="message" rows="5"
+                                class="form-control shadow-sm"
+                                placeholder="Écrivez votre SMS ici..."
+                                maxlength="160" required></textarea>
+                        <div class="invalid-feedback">Le message ne peut pas être vide.</div>
+                        <small id="charCount" class="form-text text-muted">
+                            0 / 160 caractères
+                        </small>
+                    </div>
+                    <!-- Bouton d'envoi -->
+                    <div class="d-grid">
+                        <button type="submit" name="valid" class="btn btn-danger btn-lg shadow-sm">
+                            <i class="fas fa-paper-plane me-2"></i> Envoyer
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-lg rounded-3 border-0 mt-4">
+            <div class="card-header bg-primary text-white d-flex align-items-center">
+                <i class="fas fa-envelope me-2"></i>
+                <h5 class="mb-0">Envoyer un Email</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ path('app_gandaal_administration_secretariat_admin_messagerie_email', {etablissement: etablissement.id}) }}" 
+                class="needs-validation" novalidate
+                enctype="multipart/form-data"
+                onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir envoyer cet email à tous les destinataires ?');">
+
+                    
+                    <!-- Destinataire -->
+                    <div class="mb-3">
+                        <label for="emailDestinataire" class="form-label">
+                            <i class="fas fa-user me-1 text-primary"></i> Destinataire
+                        </label>
+                        <select id="emailDestinataire" name="emailDestinataire" class="form-select shadow-sm" required>
+                            <option value="">-- Sélectionner --</option>
+                            <optgroup label="Envois généraux">
+                                <option value="ecole">Toute l'école</option>
+                                <option value="eleves">Tous les élèves</option>
+                                <option value="personnels">Tous les personnels</option>
+                                <option value="enseignants">Tous les enseignants</option>
+                            </optgroup>
+                            <optgroup label="Par cursus">
+                                {% for cursus in cursuses %}
+                                    <option value="cursus_{{ cursus.id }}">Élèves {{ cursus.nom|capitalize }}</option>
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="Par formation">
+                                {% for formation in formations %}
+                                    <option value="form_{{ formation.id }}">{{ formation.nom|capitalize }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                        <div class="invalid-feedback">Veuillez sélectionner un destinataire.</div>
+                    </div>
+
+                    <!-- Sujet de l'email -->
+                    <div class="mb-3">
+                        <label for="emailSubject" class="form-label">
+                            <i class="fas fa-heading me-1 text-primary"></i> Sujet
+                        </label>
+                        <input type="text" id="emailSubject" name="emailSubject"
+                            class="form-control shadow-sm" placeholder="Sujet de l'email" required>
+                        <div class="invalid-feedback">Le sujet ne peut pas être vide.</div>
+                    </div>
+
+                    <!-- Corps du message -->
+                    <div class="mb-3">
+                        <label for="emailMessage" class="form-label">
+                            <i class="fas fa-comment-dots me-1 text-primary"></i> Message
+                        </label>
+                        <textarea id="emailMessage" name="emailMessage" rows="6"
+                                class="form-control shadow-sm"
+                                placeholder="Écrivez votre message ici..." required></textarea>
+                        <div class="invalid-feedback">Le message ne peut pas être vide.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="emailAttachment" class="form-label">
+                            <i class="fas fa-paperclip me-1 text-primary"></i> Pièce jointe
+                        </label>
+                        <input type="file" id="emailAttachment" name="emailAttachment" class="form-control shadow-sm">
+                    </div>
+
+
+                    <!-- Bouton d'envoi -->
+                    <div class="d-grid">
+                        <button type="submit" name="validEmail" class="btn btn-primary btn-lg shadow-sm">
+                            <i class="fas fa-paper-plane me-2"></i> Envoyer Email
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const textarea = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    textarea.addEventListener('input', () => {
+        const length = textarea.value.length;
+        charCount.textContent = `${length} / 160 caractères`;
+        if (length > 160) {
+            charCount.classList.add('text-danger');
+        } else {
+            charCount.classList.remove('text-danger');
+        }
+    });
+</script>
+{% endblock %}
